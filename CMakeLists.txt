@@ -36,11 +36,9 @@ configure_file(
 	plugin-macros.generated.h
 )
 
-set(PLUGIN_SOURCES
+add_library(${PROJECT_NAME} MODULE
 	src/plugin-main.c
 )
-
-add_library(${PROJECT_NAME} MODULE ${PLUGIN_SOURCES})
 
 target_link_libraries(${PROJECT_NAME}
 	OBS::libobs
@@ -64,6 +62,13 @@ if(OS_WINDOWS)
 	target_link_libraries(${PROJECT_NAME} OBS::w32-pthreads)
 
 	set(LICENSE_DESTINATION "${PROJECT_NAME}/data")
+
+	set(DLL_DESCRIPTION "built against OBS Studio ${libobs_VERSION}")
+	configure_file(
+		src/version-windows.rc.in
+		version-windows.rc
+	)
+	target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/version-windows.rc)
 endif()
 
 if(OS_LINUX)
